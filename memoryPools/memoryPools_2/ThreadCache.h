@@ -1,17 +1,20 @@
 #pragma once
-//Ïß³Ì±¾µØ»º´æ
+//çº¿ç¨‹æœ¬åœ°ç¼“å­˜
 #include<array>
 #define FREE_LIST_SIZE 8
 #define ALIGNMENT 8
 #define MAX_BYTES 512
 #include"CentralCache.h"
+
+namespace memoryPool
+{
 class ThreadCache
 {
 public:
-	//µ¥ÀıÄ£Ê½£¬Ã¿¸öÏß³ÌÒ»¸öÊµÀı
+	//å•ä¾‹æ¨¡å¼ï¼Œæ¯ä¸ªçº¿ç¨‹ä¸€ä¸ªå®ä¾‹
 	static ThreadCache* getInstance()
 	{
-		static thread_local ThreadCache instance;//thread_local ÊÇ C++11 ÒıÈëµÄÏß³Ì¾Ö²¿´æ´¢¹Ø¼ü×Ö£¬ÓÃÓÚÉùÃ÷Ã¿¸öÏß³ÌÓµÓĞ¶ÀÁ¢¸±±¾µÄ±äÁ¿¡£ÓëÈ«¾Ö±äÁ¿²»Í¬£¬thread_local ±äÁ¿µÄÉúÃüÖÜÆÚ°ó¶¨µ½Ïß³Ì¶ø·ÇÕû¸ö³ÌĞò£¬Ã¿¸öÏß³Ì·ÃÎÊµÄ¶¼ÊÇ×Ô¼º¶ÀÓĞµÄÊµÀı¡£
+		static thread_local ThreadCache instance;//thread_local æ˜¯ C++11 å¼•å…¥çš„çº¿ç¨‹å±€éƒ¨å­˜å‚¨å…³é”®å­—ï¼Œç”¨äºå£°æ˜æ¯ä¸ªçº¿ç¨‹æ‹¥æœ‰ç‹¬ç«‹å‰¯æœ¬çš„å˜é‡ã€‚ä¸å…¨å±€å˜é‡ä¸åŒï¼Œthread_local å˜é‡çš„ç”Ÿå‘½å‘¨æœŸç»‘å®šåˆ°çº¿ç¨‹è€Œéæ•´ä¸ªç¨‹åºï¼Œæ¯ä¸ªçº¿ç¨‹è®¿é—®çš„éƒ½æ˜¯è‡ªå·±ç‹¬æœ‰çš„å®ä¾‹ã€‚
 		return &instance;
 	}
 
@@ -20,23 +23,25 @@ public:
 private:
 	ThreadCache()
 	{
-		//³õÊ¼»¯×ÔÓÉÁ´±íºÍ´óĞ¡Í³¼Æ
+		//åˆå§‹åŒ–è‡ªç”±é“¾è¡¨å’Œå¤§å°ç»Ÿè®¡
 		freeList_.fill(nullptr);
 		freeListSize_.fill(0);
 	}
-	//´ÓÖĞĞÄ»º´æ»ñÈ¡ÄÚ´æ
+	//ä»ä¸­å¿ƒç¼“å­˜è·å–å†…å­˜
 	void* fetchFromCentralCache(size_t index);
-	//¹é»¹ÄÚ´æµ½ÖĞĞÄ»º´æ
+	//å½’è¿˜å†…å­˜åˆ°ä¸­å¿ƒç¼“å­˜
 	void returnToCentralCache(void* start, size_t size);
 
 	bool shouldReturnToCentralCache(size_t index);
 
-	//Ã¿¸öÏß³ÌµÄ×ÔÓÉÁ´±íÊı×é
+	//æ¯ä¸ªçº¿ç¨‹çš„è‡ªç”±é“¾è¡¨æ•°ç»„
 	std::array<void*, FREE_LIST_SIZE> freeList_;
-	std::array<size_t, FREE_LIST_SIZE> freeListSize_;//×ÔÓÉÁ´±í´óĞ¡Í³¼Æ
+	std::array<size_t, FREE_LIST_SIZE> freeListSize_;//è‡ªç”±é“¾è¡¨å¤§å°ç»Ÿè®¡
 
 
 };
+}
+
 
 
 
